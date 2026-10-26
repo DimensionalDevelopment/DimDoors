@@ -12,16 +12,24 @@ configurations {
 }
 
 dependencies {
-    compileOnly(project(':common')) {
+    compileOnly(modProject(':common')) {
         capabilities {
             requireCapability "$group:$mod_id"
         }
     }
-    commonJava project(path: ':common', configuration: 'commonJava')
-    commonResources project(path: ':common', configuration: 'commonResources')
+    // common's compile-only deps, needed here because we compile its sources. Not published.
+    def common = modProject('common').path
+    compileOnly project(path: common, configuration: 'sharedCompileOnly')
+    commonJava project(path: common, configuration: 'commonJava')
+    commonResources project(path: common, configuration: 'commonResources')
 }
 
 tasks.named('compileJava', JavaCompile) {
+    dependsOn(configurations.commonJava)
+    source(configurations.commonJava)
+}
+
+tasks.named('compileKotlin') {
     dependsOn(configurations.commonJava)
     source(configurations.commonJava)
 }
@@ -34,6 +42,7 @@ processResources {
 tasks.named('javadoc', Javadoc).configure {
     dependsOn(configurations.commonJava)
     source(configurations.commonJava)
+    include('**/*.java')
 }
 
 tasks.named('sourcesJar', Jar) {

@@ -1,0 +1,19 @@
+{
+  "required": true,
+  "package": "org.dimdev.dimdoors.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "refmap": "dimdoors.refmap.json",
+  "minVersion": "0.8",
+  "client": [
+    "client.BlockStateModelLoaderMixin",
+    "client.ModelBakeryMIxin",
+    "client.NeoForgeLanguageMixin"
+  ],
+  "mixins": [
+    "ItemStackMixin",
+    "ServerPlayerGameModeMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

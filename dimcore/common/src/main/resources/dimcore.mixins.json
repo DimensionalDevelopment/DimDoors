@@ -1,0 +1,19 @@
+{
+  "required": true,
+  "package": "org.dimdev.dimcore.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "minVersion": "0.8",
+  "refmap": "dimcore.refmap.json",
+  "mixins": [
+    "PlayerListRespawnMixin",
+    "ServerPlayerTeleportMixin",
+    "accessor.BlockEntityTypeAccessor"
+  ],
+  "client": [
+    "client.LevelRendererMixin",
+    "client.ShaderInstanceMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

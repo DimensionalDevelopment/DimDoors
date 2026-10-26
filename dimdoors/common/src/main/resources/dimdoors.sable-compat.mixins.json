@@ -1,0 +1,18 @@
+{
+  "required": false,
+  "package": "org.dimdev.dimdoors.compat.sable.mixins",
+  "compatibilityLevel": "JAVA_21",
+  "plugin": "org.dimdev.dimdoors.compat.sable.SableMixinPlugin",
+  "minVersion": "0.8",
+  "refmap": "dimdoors.refmap.json",
+  "mixins": [
+    "BlockAssemblyMixin",
+    "ServerChunkCachePlotGuardMixin",
+    "ServerPlayerPlotRescueMixin",
+    "ServerPlayerSubLevelTrackingCleanupMixin",
+    "SubLevelHoldingChunkMapAccessor"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}
