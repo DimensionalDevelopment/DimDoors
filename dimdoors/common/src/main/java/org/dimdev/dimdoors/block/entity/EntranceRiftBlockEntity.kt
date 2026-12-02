@@ -1,8 +1,10 @@
 package org.dimdev.dimdoors.block.entity
 
+import com.mojang.serialization.Codec
 import net.minecraft.core.BlockPos
 import net.minecraft.core.Direction
 import net.minecraft.core.Rotations
+import net.minecraft.nbt.Tag
 import net.minecraft.network.chat.Component
 import net.minecraft.server.level.ServerLevel
 import net.minecraft.world.entity.Entity
@@ -44,6 +46,7 @@ open class EntranceRiftBlockEntity<T : EntranceRiftBlockEntity<T>> protected con
     pos: BlockPos,
     state: BlockState
 ) : RiftBlockEntity<T>(type, pos, state), EntityTarget {
+    private var closingTicks: Int = -1
     var renderBlockState: BlockState? = null
         protected set
     private var plane: RiftUtils.PortalPlane? = null
@@ -123,6 +126,23 @@ open class EntranceRiftBlockEntity<T : EntranceRiftBlockEntity<T>> protected con
         }
     }
 
+    override fun deserialize(nbt: Deserialize<Tag>) {
+        super.deserialize(nbt)
+        closingTicks = nbt.get(CLOSING_TICKS_BUILDER)
+    }
+
+    override fun serialize(serialize: Serialize<Tag, T>) {
+        super.serialize(serialize)
+        serialize.put(CLOSING_TICKS_BUILDER)
+    }
+
+    override fun update(level: Level, pos: BlockPos, blockState: BlockState) {
+        if (closingTicks > 0) {
+            closingTicks--;
+            if (closingTicks == 0) { unregister(); }
+        }
+    }
+
     override fun unregister() {
         super.unregister()
 
@@ -152,6 +172,7 @@ open class EntranceRiftBlockEntity<T : EntranceRiftBlockEntity<T>> protected con
 
     companion object {
         private val ESCAPE_TARGET = EscapeTarget(true)
+        private val CLOSING_TICKS_BUILDER = CodecRecord<EntranceRiftBlockEntity<*>, Int>("closingTicks", Codec.INT, -1, EntranceRiftBlockEntity<*>::closingTicks, { entranceRiftBlockEntity, newClosingTicks -> entranceRiftBlockEntity.closingTicks = newClosingTicks })
         @JvmStatic
         fun attemptTeleport(entity: Entity, rift: Rift): Boolean {
             rift.isStateDirty = false
