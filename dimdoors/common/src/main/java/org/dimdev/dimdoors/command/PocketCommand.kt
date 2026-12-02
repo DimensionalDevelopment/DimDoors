@@ -29,15 +29,18 @@ import net.minecraft.world.item.ItemStack
 import net.minecraft.world.level.block.DoorBlock
 import net.minecraft.world.level.block.state.BlockState
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf
+import net.minecraft.world.phys.Vec3
 import org.apache.logging.log4j.LogManager
 import org.apache.logging.log4j.Logger
 import org.dimdev.dimcore.api.Type
 import org.dimdev.dimcore.command.TypeCommands
 import org.dimdev.dimdoors.ModRegistryKeys
+import org.dimdev.dimdoors.api.rift.target.EntityTarget
 import org.dimdev.dimdoors.api.util.Location
 import org.dimdev.dimdoors.api.util.Location.Companion.ofWorld
+import org.dimdev.dimdoors.api.util.math.MathUtil.entityEulerAngle
 import org.dimdev.dimdoors.block.RiftVariantProvider
-import org.dimdev.dimdoors.block.entity.EntranceRiftBlockEntity
+import org.dimdev.dimdoors.block.entity.Rift
 import org.dimdev.dimdoors.item.RiftSignatureItem
 import org.dimdev.dimdoors.pockets.PocketCreator
 import org.dimdev.dimdoors.pockets.PocketGenerationContext
@@ -46,6 +49,7 @@ import org.dimdev.dimdoors.pockets.TemplateUtils
 import org.dimdev.dimdoors.rift.registry.LinkProperties
 import org.dimdev.dimdoors.rift.registry.PocketRegistry.Companion.instance
 import org.dimdev.dimdoors.util.CodecUtils
+import org.dimdev.dimdoors.util.UUIDExtensions.rift
 import org.dimdev.dimdoors.world.ModDimensions
 import org.dimdev.dimdoors.world.pocket.VirtualLocation.Companion.fromLocation
 import org.dimdev.dimdoors.world.pocket.type.PocketColor
@@ -70,7 +74,6 @@ object PocketCommand {
     ): ArgumentBuilder<CommandSourceStack, *> {
         return this.literal(name) {
             argument("id", ResourceLocationArgument.id()) {
-                requires { obj -> obj.isPlayer }
                 suggests { ctx, builder -> getSuggestions(ctx.source.registryAccess(), resourceKey, builder) }
                 execute {
                     placePocket(
@@ -101,7 +104,7 @@ object PocketCommand {
                                 source!!,
                             ResourceLocationArgument.getId(this, "id"),
                             resourceKey,
-                            null,
+                            EntityArgument.getEntity(this, "target"),
                             BlockPosArgument.getLoadedBlockPos(this, "source_pos"))
 
                         }
@@ -258,13 +261,12 @@ object PocketCommand {
             return 0
         }
 
-        val player = source.playerOrException
         val sourceLevel: ServerLevel?
         val sourcePos: BlockPos
 
         when {
             selectedSourcePos != null -> {
-                sourceLevel = player.serverLevel()
+                sourceLevel = source.getLevel() as ServerLevel
                 sourcePos = normalizeSourcePos(sourceLevel, selectedSourcePos)
             }
             targetEntity != null -> {
@@ -272,13 +274,14 @@ object PocketCommand {
                 sourcePos = normalizeSourcePos(sourceLevel, targetEntity.blockPosition())
             }
             else -> {
-                sourceLevel = player.serverLevel()
-                sourcePos = normalizeSourcePos(sourceLevel, player.blockPosition())
+                val sourceEntity = source.getEntityOrException()
+                sourceLevel = sourceEntity.level() as ServerLevel
+                sourcePos = normalizeSourcePos(sourceLevel, sourceEntity.blockPosition())
             }
         }
 
         val sourceState = sourceLevel.getBlockState(sourcePos)
-        if (!canUseSource(player, sourcePos, sourceState)) {
+        if (!canUseSource(sourcePos, sourceState)) {
             source.sendFailure(literal("Source position must be a raw rift, a door/trapdoor/portal that can host a rift, or replaceable space."))
             return 0
         }
@@ -320,9 +323,10 @@ object PocketCommand {
         }
 
         TemplateUtils.linkRifts(contextLocation, entrance)
-        if (targetEntity != null
-            && !(contextLocation.blockEntity as EntranceRiftBlockEntity<*>).teleport(targetEntity)
-        ) { // This line does not feel safe but theoretically any block entity errors would happen inside linkRifts
+        val linkedRift = entrance.blockEntity
+        if (targetEntity != null && linkedRift is EntityTarget && linkedRift is Rift
+            && !linkedRift.receiveEntity(linkedRift.location.riftOrPlaceholder().rift(), targetEntity, Vec3.ZERO, entityEulerAngle(targetEntity), targetEntity.deltaMovement, null)
+        ) {
             source.sendFailure(literal("Failed to teleport entity through created rift."))
             return 0
         }
@@ -344,8 +348,7 @@ object PocketCommand {
         return sourcePos
     }
 
-    private fun canUseSource(player: ServerPlayer, sourcePos: BlockPos, sourceState: BlockState): Boolean = (sourceState.canBeReplaced() || sourceState.block is RiftVariantProvider)
-            && player.mayUseItemAt(sourcePos, Direction.UP, ItemStack.EMPTY)
+    private fun canUseSource(sourcePos: BlockPos, sourceState: BlockState): Boolean = (sourceState.canBeReplaced() || sourceState.block is RiftVariantProvider)
 
     fun <T : PocketCreator> getSuggestions(
         access: RegistryAccess,

@@ -113,8 +113,6 @@ class LanguageProvider(dataOutput: FabricDataOutput, registryLookup: Completable
         addEntry(ModBlocks.DARK_SAND_LAYER)
         addEntry(ModBlocks.DARK_SAND)
         addEntry(ModBlocks.LINT_LAYER)
-        addEntry(ModBlocks.STONE_SLAB)
-        addEntry(ModBlocks.STONE_STAIRS)
         addEntry(ModBlocks.STONE_WALL)
 
         ModBlocks.DecayGroupSet.SETS.forEach(::addBlockSet)

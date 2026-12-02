@@ -81,8 +81,6 @@ class BlockLootTableProvider(dataGenerator: FabricDataOutput, completableFuture:
         dropSelf(ModBlocks.PALE_SAND)
         dropSelf(ModBlocks.DARK_SAND_LAYER)
         dropSelf(ModBlocks.LINT_LAYER)
-        dropSelf(ModBlocks.STONE_SLAB)
-        dropSelf(ModBlocks.STONE_STAIRS)
         dropSelf(ModBlocks.STONE_WALL)
 
         dropSelf(ModBlocks.GRAVEL_SET)
