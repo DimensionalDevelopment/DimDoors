@@ -143,9 +143,7 @@ class DimDoorsModelProvider(dataGenerator: FabricDataOutput) : FabricModelProvid
     private fun generateStoneSet(generator: BlockModelGenerators) {
         val mapping = getTextureMapping(generator, Blocks.STONE)
         val fullBlockModel = ModelLocationUtils.getModelLocation(Blocks.STONE)
-
-        generateSlab(generator, ModBlocks.STONE_SLAB, mapping, fullBlockModel)
-        generateStairs(generator, ModBlocks.STONE_STAIRS, mapping)
+        
         generateWall(generator, ModBlocks.STONE_WALL, mapping)
     }
 

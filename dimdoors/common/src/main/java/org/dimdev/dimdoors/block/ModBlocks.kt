@@ -348,16 +348,6 @@ object ModBlocks : PlatformRegistry.BlockItemPlatformRegistry(getSided()) {
         }
     }
 
-    @JvmField val STONE_SLAB = decay("stone_slab") {
-        block(::SlabBlock)
-        blockProperties(Blocks.STONE)
-    }
-
-    @JvmField val STONE_STAIRS = decay("stone_stairs") {
-        block { StairBlock(Blocks.STONE.defaultBlockState(), it) }
-        blockProperties(Blocks.STONE)
-    }
-
     @JvmField val STONE_WALL = decay("stone_wall") {
         block(::WallBlock)
         blockProperties(Blocks.STONE)
