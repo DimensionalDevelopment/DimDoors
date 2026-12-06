@@ -486,7 +486,7 @@ object DefaultDynamicRegistryDataGen {
     fun bootstrapProcessorLists(context: DimDoorsDynamicRegistryProvider.RegistrationHelper) {
         context.register<StructureProcessorList>(
             ModProcessorLists.DUNGEON,
-            StructureProcessorList(listOf(DestinationDataModifier.of(DefaultDungeonDestinations.shallowerDungeonDestination)))
+            StructureProcessorList(listOf(DestinationDataModifier.of(DefaultDungeonDestinations.gateway)))
         )
     }
 

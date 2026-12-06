@@ -1,4 +1,4 @@
-// 1.21.1	2026-11-27T00:10:13.9662972	DimensionalDoors/Dimdoors: Dynamic Registries
+// 1.21.1	2026-12-06T13:32:31.2289031	DimensionalDoors/Dimdoors: Dynamic Registries
 7cc83ffd0caec7705d52736dc9d60b2b82a6b39a data\dimdoors\worldgen\noise\limbo\strand_a.json
 2b7be9e22d26b06078f0a6329073debe577c2e71 data\dimdoors\worldgen\configured_feature\decayed_block_ore.json
 fb6a1517852f31ca30d7fd0bd36713fd7f00aeaa data\dimdoors\enchantment\trepidation.json
@@ -39,7 +39,7 @@ c2b2190b67fce19286933732f8fa1a90c14dfe9b data\dimdoors\worldgen\configured_featu
 01c484f63f7e2260bbed68ac236e830eb2940fa1 data\dimdoors\painting_variant\portal.json
 f6bd37e395714c0db3da467133b1037d09b0471c data\dimdoors\dimension_type\pocket.json
 8b253d4eb9d698e6b1208caa32bb7d2a858040dd data\dimdoors\enchantment\transcendent.json
-aa300cba216e2805f6a17e7475decf19bfb99c93 data\dimdoors\worldgen\processor_list\dungeon.json
+54c9d1dcaeed8090be1728c41d09a736ee9ce995 data\dimdoors\worldgen\processor_list\dungeon.json
 b805d2d1b2b9c75f5eee2d31f3d7b44664ec3c33 data\dimdoors\enchantment\string_theory.json
 a7b7633a89642365c4910a9766ab23bbdff24418 data\dimdoors\jukebox_song\white_void.json
 710bddfec348f13f4acdeab059728e24f76d3ada data\dimdoors\worldgen\configured_feature\solid_static_ore.json

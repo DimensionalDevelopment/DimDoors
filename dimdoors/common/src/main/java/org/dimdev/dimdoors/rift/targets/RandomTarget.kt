@@ -14,24 +14,21 @@ import org.dimdev.dimcore.api.ext.cast
 import org.dimdev.dimcore.api.ext.castOrNull
 import org.dimdev.dimdoors.DimensionalDoors
 import org.dimdev.dimdoors.api.rift.target.Target
-import org.dimdev.dimdoors.util.Location
-import org.dimdev.dimdoors.util.Location.Companion.ofWorld
-import org.dimdev.dimdoors.util.math.MathUtil
 import org.dimdev.dimdoors.block.ModBlocks
 import org.dimdev.dimdoors.blockentity.DetachedRiftBlockEntity
 import org.dimdev.dimdoors.pockets.PocketGenerationHelper.ALL_DUNGEONS
 import org.dimdev.dimdoors.pockets.TemplateUtils
+import org.dimdev.dimdoors.pockets.VirtualLocation
 import org.dimdev.dimdoors.pockets.generatePocket
-import org.dimdev.dimdoors.rift.link.*
-import org.dimdev.dimdoors.subsystem.graph.*
-import org.dimdev.dimdoors.subsystem.pocket.*
+import org.dimdev.dimdoors.pockets.type.Pocket
+import org.dimdev.dimdoors.rift.block.LocationRiftRegistry
 import org.dimdev.dimdoors.rift.link.LinkProperties
 import org.dimdev.dimdoors.rift.link.LinkPropertiesRegistry
-import org.dimdev.dimdoors.rift.block.LocationRiftRegistry
-import org.dimdev.dimdoors.subsystem.pocket.PocketRegistry
 import org.dimdev.dimdoors.subsystem.graph.Vertex
-import org.dimdev.dimdoors.pockets.VirtualLocation
-import org.dimdev.dimdoors.pockets.type.Pocket
+import org.dimdev.dimdoors.subsystem.pocket.PocketRegistry
+import org.dimdev.dimdoors.util.Location
+import org.dimdev.dimdoors.util.Location.Companion.ofWorld
+import org.dimdev.dimdoors.util.math.MathUtil
 import kotlin.math.*
 
 abstract class RandomTarget<T : RandomTarget<T>>(
@@ -91,15 +88,13 @@ abstract class RandomTarget<T : RandomTarget<T>>(
                 virtualLocationHere.depth + depth.roundToInt()
             )
 
-            if (virtualLocation.depth <= VirtualLocation.baseDepth(virtualLocation.world)) {
-                // This will lead to the overworld
+            if (virtualLocation.depth < VirtualLocation.baseDepth(virtualLocation.world)) {
                 val world: ServerLevel = DimensionalDoors.getWorld(virtualLocation.world)!!
                 var pos = world.getHeightmapPos(
                     Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
                     BlockPos(virtualLocation.x, 0, virtualLocation.z)
                 )
                 if (pos.y == -1) {
-                    // No blocks at that XZ (hole in bedrock)
                     pos = BlockPos(virtualLocation.x, 0, virtualLocation.z)
                 }
 
