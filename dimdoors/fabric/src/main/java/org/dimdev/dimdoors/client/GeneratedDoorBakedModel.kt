@@ -23,13 +23,15 @@ class GeneratedDoorBakedModel
  * block models, which get their portal from the block entity renderer instead
  */(
     private val sourceId: ModelResourceLocation,
-    private val portalId: ResourceLocation?
+    private val portalId: ResourceLocation?,
+    private val fallback: BakedModel
 ) : BakedModel {
-    private val source get() = Minecraft.getInstance().modelManager.getModel(sourceId)
+    private val ready get() = Minecraft.getInstance().modelManager.missingModel != null
+    private val source get() = if (ready) Minecraft.getInstance().modelManager.getModel(sourceId) else fallback
     private val portal get() = Minecraft.getInstance().modelManager.getModel(portalId)
 
     override fun getQuads(state: BlockState?, direction: Direction?, random: RandomSource): List<BakedQuad>? {
-        if (portalId == null) return source.getQuads(state, direction, random)
+        if (portalId == null || !ready) return source.getQuads(state, direction, random)
 
         val sourceQuads = source.getQuads(state, direction, random)
         val portalQuads = portal.getQuads(state, direction, random)
@@ -86,7 +88,7 @@ class GeneratedDoorBakedModel
         // Portal first, so the door overwrites it wherever the door is opaque. The two are
         // coplanar, so whichever is emitted last wins the depth test - emitting the portal
         // second hides the door behind it completely. Must stay in sync with getQuads.
-        if (portalId != null) {
+        if (portalId != null && ready) {
             portal.emitItemQuads(
                 stack,
                 randomSupplier,

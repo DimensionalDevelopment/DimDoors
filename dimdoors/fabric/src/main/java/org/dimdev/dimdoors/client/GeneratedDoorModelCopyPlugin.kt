@@ -28,14 +28,14 @@ class GeneratedDoorModelCopyPlugin : ModelLoadingPlugin {
             } else null
         }
 
-        context.modifyModelAfterBake().register{ model, ctx ->
-            val id = ctx!!.topLevelId() ?: return@register model
+        context.modifyModelAfterBake().register { model, ctx ->
+            val id = ctx.topLevelId() ?: return@register model
 
             val blockModel = mappings.blockModels[id]
-            if (blockModel != null) return@register GeneratedDoorBakedModel(blockModel, null)
+            if (blockModel != null) return@register GeneratedDoorBakedModel(blockModel, null, model!!)
 
             val itemModel = mappings.itemModels[id]
-            if (itemModel != null) return@register GeneratedDoorBakedModel(itemModel.source, itemModel.portal)
+            if (itemModel != null) return@register GeneratedDoorBakedModel(itemModel.source, itemModel.portal, model!!)
             model
         }
     }
