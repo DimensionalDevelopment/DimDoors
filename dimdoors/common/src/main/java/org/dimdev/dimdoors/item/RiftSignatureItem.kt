@@ -22,34 +22,30 @@ import org.dimdev.dimdoors.block.ModBlocks
 import org.dimdev.dimdoors.block.RiftVariantProvider
 import org.dimdev.dimdoors.blockentity.BlockEntityRift
 import org.dimdev.dimdoors.blockentity.ModBlockEntityTypes
+import org.dimdev.dimdoors.pockets.TemplateUtils
 import org.dimdev.dimdoors.sound.ModSoundEvents
 import org.dimdev.dimdoors.util.LevelSpaceHelper
 import org.dimdev.dimdoors.util.RotatedLocation
+import org.dimdev.dimdoors.util.ext.translate
 import org.dimdev.dimdoors.worldgen.ModDimensions
 import kotlin.jvm.optionals.getOrNull
 
-open class RiftSignatureItem(settings: Properties, var shouldclear: Boolean) : Item(settings) {
+open class RiftSignatureItem(settings: Properties) : Item(settings) {
     override fun isFoil(stack: ItemStack): Boolean = stack.has(ModDataComponentTypes.DESTINATION)
 
     override fun useOn(itemUsageContext: UseOnContext): InteractionResult {
-        val world = itemUsageContext.level
+        val world = itemUsageContext.level.takeUnless { it.isClientSide }?.castOrNull<ServerLevel>() ?: return InteractionResult.SUCCESS
 
-        if (world.isClientSide()) return InteractionResult.SUCCESS
+        val player = itemUsageContext.player?.castOrNull<ServerPlayer>() ?: return InteractionResult.FAIL
 
-        val player = itemUsageContext.player ?: return InteractionResult.FAIL
-
-        if (ModDimensions.isPrivatePocketDimension(world) && !world.gameRules
-                .getBoolean(ModGameRules.RIFT_SIGNATURE_WORKS_IN_PRIVATE_POCKETS)
-        ) {
+        if (ModDimensions.isPrivatePocketDimension(world) && !world.gameRules.getBoolean(ModGameRules.RIFT_SIGNATURE_WORKS_IN_PRIVATE_POCKETS)) {
             player.displayClientMessage(Component.translatable("tools.signature_blocked").withStyle(ChatFormatting.BLACK), true)
             return InteractionResult.FAIL
         }
 
-        // get block one block above the clicked block
         var pos = itemUsageContext.clickedPos
         var state = world.getBlockState(pos)
         val side = itemUsageContext.clickedFace
-
 
         val stack = itemUsageContext.itemInHand
 
@@ -58,42 +54,45 @@ open class RiftSignatureItem(settings: Properties, var shouldclear: Boolean) : I
         pos = normalizeRiftProviderPos(world, pos)
         state = world.getBlockState(pos)
 
-        if (state.isRiftViable) {
-            return InteractionResult.FAIL
-        }
+        if (state.isRiftViable) return InteractionResult.FAIL
 
-        var rotatedLocation: RotatedLocation? = getSource(stack)
+        val source: RotatedLocation? = stack.source
 
-        if (rotatedLocation == null) {
-            // The link signature has not been used. Store its current target as the first location.
-            setSource(stack, RotatedLocation(world.dimension(), pos, player.yRot, 0f))
+        if (source == null) {
+            stack.source = RotatedLocation(world.dimension(), pos, player.yRot, 0f)
             player.displayClientMessage(Component.translatable("${this.descriptionId}.stored"), true)
             world.playSound(null, player.blockPosition(), ModSoundEvents.RIFT_START, SoundSource.BLOCKS, 0.6f, 1f)
         } else {
-            rotatedLocation = normalizeRiftProviderLocation(rotatedLocation)
-            val source = RotatedLocation(world.dimension(), pos, player.yRot, 0f)
 
-            val target = rotatedLocation.asTarget()
+            if(postUsage(player, stack)) {
 
-            getOrCreateRift(world as ServerLevel, pos)?.setDestination(target)
-            getOrCreateRift(rotatedLocation.world, rotatedLocation.blockPos)?.setDestination(source.asTarget())
+            val sourceRift = getOrCreateRift(source.world, source.blockPos)
+            val targetRift = getOrCreateRift(world, pos)
 
-            val serverPlayer = player as ServerPlayer
 
-            stack.hurtAndBreak(
-                1,
-                player.serverLevel(),
-                serverPlayer
-            ) { } // TODO: calculate damage based on position?
-            if (shouldclear) {
-                clearSource(stack)
-            }
+            TemplateUtils.linkRifts(sourceRift, targetRift)
+            TemplateUtils.linkRifts(targetRift, sourceRift)
+
             player.displayClientMessage(Component.translatable("${this.descriptionId}.created"), true)
-            // null = send sound to the player too, we have to do this because this code is not run client-side
+
             world.playSound(null, player.blockPosition(), ModSoundEvents.RIFT_END, SoundSource.BLOCKS, 0.6f, 1f)
+                }
         }
 
         return InteractionResult.SUCCESS
+    }
+
+    open fun postUsage(player: ServerPlayer, stack: ItemStack): Boolean {
+
+        stack.hurtAndBreak(
+            1,
+            player.serverLevel(),
+            player
+        ) { }
+
+        stack.source = null
+
+        return true
     }
 
     override fun appendHoverText(
@@ -102,25 +101,16 @@ open class RiftSignatureItem(settings: Properties, var shouldclear: Boolean) : I
         list: MutableList<Component>,
         tooltipContext: TooltipFlag
     ) {
-        val transform: RotatedLocation? = getSource(itemStack)
-        if (transform != null) {
-            list.add(
-                Component.translatable(
-                    this.descriptionId + ".bound.info0",
-                    transform.x,
-                    transform.y,
-                    transform.z,
-                    transform.worldId.location().toString()
-                )
-            )
-            list.add(
-                Component.translatable(
-                    "${this.descriptionId}.bound.info1",
-                    transform.worldId.location().toString()
-                )
-            )
-        } else {
-            ToolTipHelper.processTranslation(list, "${this.descriptionId}.unbound.info")
+        val transform: RotatedLocation? = itemStack.source
+
+        when {
+            transform != null -> {
+                list.add("${this.descriptionId}.bound.info0".translate(transform.x, transform.y, transform.z, transform.worldId.location().toString()))
+                list.add("${this.descriptionId}.bound.info1".translate(transform.worldId.location().toString()))
+            }
+            else -> {
+                ToolTipHelper.processTranslation(list, "${this.descriptionId}.unbound.info")
+            }
         }
     }
 
@@ -146,28 +136,20 @@ open class RiftSignatureItem(settings: Properties, var shouldclear: Boolean) : I
             return RotatedLocation(location.worldId, normalizedPos, location.yaw, location.pitch)
         }
 
-        fun setSource(itemStack: ItemStack, destination: RotatedLocation?) {
-            itemStack.set(ModDataComponentTypes.DESTINATION, destination)
-        }
-
-        fun clearSource(itemStack: ItemStack) = itemStack.remove(ModDataComponentTypes.DESTINATION)
-
-        fun getSource(itemStack: ItemStack) = itemStack.get(ModDataComponentTypes.DESTINATION)
+        var ItemStack.source: RotatedLocation?
+            get() = this[ModDataComponentTypes.DESTINATION]
+            set(value) { this[ModDataComponentTypes.DESTINATION] = value }
 
         fun getOrCreateRift(world: ServerLevel, pos: BlockPos): BlockEntityRift<*>? {
-            var pos = pos
+            val pos = pos
 
-            pos = normalizeRiftProviderPos(world, pos)
 
-            if (!LevelSpaceHelper.INSTANCE.prepareRiftCreation(world, pos)) {
-                return null
-            }
+            if (!LevelSpaceHelper.INSTANCE.prepareRiftCreation(world, pos)) return null
 
             val state = world.getBlockState(pos)
 
             return when {
-                state.block is RiftVariantProvider -> state.block.castOrNull<RiftVariantProvider>()
-                    ?.convertToRiftProvider(world, pos, state)?.also { it.register() }
+                state.block is RiftVariantProvider -> state.block.castOrNull<RiftVariantProvider>()?.convertToRiftProvider(world, pos, state)?.also { it.register() }
 
                 state.canBeReplaced() -> run {
                     world.setBlockAndUpdate(pos, ModBlocks.DETACHED_RIFT.defaultBlockState())

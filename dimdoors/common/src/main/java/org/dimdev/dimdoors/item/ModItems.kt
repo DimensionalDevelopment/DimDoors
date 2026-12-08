@@ -59,7 +59,7 @@ object ModItems : PlatformRegistry.ItemPlatformRegistry(DimensionalDoors.getSide
         stacksTo(1).durability(100)
     }
 
-    @JvmField val RIFT_SIGNATURE = registerRegular("rift_signature", { RiftSignatureItem(it, true) }) {
+    @JvmField val RIFT_SIGNATURE = registerRegular("rift_signature", { RiftSignatureItem(it) }) {
         stacksTo(1)
         durability(1)
     }

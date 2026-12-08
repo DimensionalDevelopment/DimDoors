@@ -7,6 +7,7 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
+import org.dimdev.dimdoors.util.TeleportReason;
 import org.dimdev.dimdoors.util.TeleportUtil;
 import org.dimdev.dimdoors.criteria.ModCriteria;
 import org.dimdev.dimdoors.limbo.LimboEntranceSource;
@@ -27,8 +28,9 @@ public abstract class ServerPlayerEntityMixin extends PlayerEntityMixin {
             if (ModDimensions.isPocketDimension(this.level())) {
                 this.awardStat(ModStats.DEATHS_IN_POCKETS);
             }
+
             this.awardStat(ModStats.TIMES_SENT_TO_LIMBO);
-            TeleportUtil.teleportRandom((Entity) (Object) this, ModDimensions.LIMBO_DIMENSION, 512);
+            TeleportUtil.teleportRandom((Entity) (Object) this, ModDimensions.LIMBO_DIMENSION, 512, TeleportReason.Rift.INSTANCE);
             LimboEntranceSource.ofDamageSource(source).broadcast((Player) (Object) this, this.getServer());
         }
     }
