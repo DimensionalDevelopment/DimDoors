@@ -16,11 +16,8 @@ import net.minecraft.world.level.levelgen.structure.StructurePieceAccessor
 import net.minecraft.world.level.levelgen.structure.structures.NetherFortressPieces
 import org.dimdev.dimdoors.block.ModBlocks
 import org.dimdev.dimdoors.blockentity.ModBlockEntityTypes
-import org.dimdev.dimdoors.pockets.DefaultDungeonDestinations
 import org.dimdev.dimdoors.pockets.PocketGenerationHelper
-import org.dimdev.dimdoors.rift.block.LocationRiftRegistry
-import org.dimdev.dimdoors.rift.link.LinkPropertiesRegistry
-import org.dimdev.dimdoors.util.Location
+import org.dimdev.dimdoors.rift.targets.DungeonTarget
 import org.dimdev.dimdoors.worldgen.ModStructuresPieces
 
 class NetherGatewayPiece : NetherFortressPieces.NetherBridgePiece {
@@ -122,15 +119,7 @@ class NetherGatewayPiece : NetherFortressPieces.NetherBridgePiece {
         // Place the transient door
         placeBlock(level, ModBlocks.DIMENSIONAL_PORTAL.defaultBlockState(), 3, 3, 3, box)
         level.getBlockEntity(getWorldPos(3, 3, 3), ModBlockEntityTypes.ENTRANCE_RIFT).ifPresent { rift ->
-            rift.data().destination = DefaultDungeonDestinations.getGateway(PocketGenerationHelper.NETHER_DUNGEONS)
-            LinkPropertiesRegistry.instance.setProperties(
-                LocationRiftRegistry.instance.getRiftOrPlaceholder(
-                    Location.ofWorld(
-                        level.level,
-                        rift.blockPos
-                    )
-                ), DefaultDungeonDestinations.OVERWORLD_LINK_PROPERTIES
-            )
+            rift.data().destination = DungeonTarget(PocketGenerationHelper.NETHER_DUNGEONS)
         }
 
         for (x in 0..6) {

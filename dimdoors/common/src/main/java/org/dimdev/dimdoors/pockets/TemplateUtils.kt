@@ -11,7 +11,6 @@ import org.dimdev.dimdoors.DimensionalDoors
 import org.dimdev.dimdoors.blockentity.BlockEntityRift
 import org.dimdev.dimdoors.loot.ModLootTables
 import org.dimdev.dimdoors.pockets.type.Pocket
-import org.dimdev.dimdoors.rift.link.LinkProperties
 import org.dimdev.dimdoors.rift.targets.LocationProvider
 import org.dimdev.dimdoors.rift.targets.PocketEntranceMarker
 import org.dimdev.dimdoors.rift.targets.PocketExitMarker
@@ -64,13 +63,11 @@ object TemplateUtils {
     fun registerRifts(
         rifts: MutableList<out BlockEntityRift<*>>,
         linkTo: VirtualTarget<*>?,
-        linkProperties: LinkProperties?,
         pocket: Pocket<*, *>
     ) {
         val world: ServerLevel = DimensionalDoors.getWorld(pocket.world)!!
         val entranceWeights = mutableMapOf<BlockEntityRift<*>, Float>()
 
-        // Add logging to debug
         DimensionalDoors.LOGGER.info("Registering {} rifts for pocket {}", rifts.size, pocket.id)
 
         for (rift in rifts) {
@@ -91,7 +88,6 @@ object TemplateUtils {
             pocket.id
         )
 
-        // Replace entrances with appropriate destinations
         for (rift in rifts) {
             val destination = rift.data().destination
 
@@ -115,9 +111,7 @@ object TemplateUtils {
 
         for (rift in rifts) {
             if (rift.data().destination is PocketExitMarker) {
-                if (linkProperties != null) rift.setProperties(linkProperties)
-
-                val exitDestination = (if (rift.properties()?.isOneWay != true) linkTo else VirtualTarget.NoneTarget) ?: run {
+                val exitDestination = (if (!rift.data().isOneWay) linkTo else VirtualTarget.NoneTarget) ?: run {
                     DimensionalDoors.LOGGER.warn("No exit link target supplied for rift at {} in pocket {}", rift.self().blockPos, pocket.id)
                     VirtualTarget.NoneTarget
                 }
@@ -140,9 +134,7 @@ object TemplateUtils {
         fromBe.markStateChanged()
 
         val toBe = to.providedLocation?.rift ?: return
-        val properties = toBe.properties() ?: return
-
-        toBe.setProperties(properties.withLinksRemaining(properties.linksRemaining - 1))
+        toBe.data().linksRemaining -= 1
         toBe.markStateChanged()
     }
 }

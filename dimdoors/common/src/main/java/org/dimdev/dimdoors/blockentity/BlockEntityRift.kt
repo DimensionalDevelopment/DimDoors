@@ -10,7 +10,6 @@ import org.dimdev.dimdoors.DimensionalDoors
 import org.dimdev.dimdoors.rift.Rift
 import org.dimdev.dimdoors.rift.RiftData
 import org.dimdev.dimdoors.rift.block.LocationRiftRegistry
-import org.dimdev.dimdoors.rift.link.LinkProperties
 import org.dimdev.dimdoors.rift.targets.LocationProvider
 import org.dimdev.dimdoors.rift.targets.VirtualTarget
 import org.dimdev.dimdoors.subsystem.graph.RegistryVertex
@@ -54,8 +53,6 @@ interface BlockEntityRift<R> : Rift<R, Location, BlockEntityRift<*>, LocationRif
     fun updateType() = updateType(providedLocation)
     fun configSubject(hand: InteractionHand, item: Item) = configSubject(providedLocation, hand, item)
     fun setDestination(destination: VirtualTarget<*>) = setDestination(providedLocation, destination)
-    fun properties(): LinkProperties? = properties(providedLocation)
-    fun setProperties(properties: LinkProperties?) = setProperties(providedLocation, properties)
     fun id() = id(providedLocation)
     fun color() = color(providedLocation)
     fun markStateChanged() = markStateChanged(providedLocation)

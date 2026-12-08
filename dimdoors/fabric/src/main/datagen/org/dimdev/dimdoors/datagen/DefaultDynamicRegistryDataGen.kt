@@ -74,7 +74,8 @@ import org.dimdev.dimdoors.item.ModJukeboxSongs
 import org.dimdev.dimdoors.item.loot.EntityNearBy
 import org.dimdev.dimdoors.painting.ModPaintings
 import org.dimdev.dimdoors.particle.ModParticleTypes
-import org.dimdev.dimdoors.pockets.DefaultDungeonDestinations
+import org.dimdev.dimdoors.pockets.PocketGenerationHelper
+import org.dimdev.dimdoors.rift.targets.DungeonTarget
 import org.dimdev.dimdoors.sound.ModSoundEvents
 import org.dimdev.dimdoors.tag.ModBiomeTags
 import org.dimdev.dimdoors.tag.ModEntityTypeTags
@@ -486,7 +487,7 @@ object DefaultDynamicRegistryDataGen {
     fun bootstrapProcessorLists(context: DimDoorsDynamicRegistryProvider.RegistrationHelper) {
         context.register<StructureProcessorList>(
             ModProcessorLists.DUNGEON,
-            StructureProcessorList(listOf(DestinationDataModifier.of(DefaultDungeonDestinations.gateway)))
+            StructureProcessorList(listOf(DestinationDataModifier.of(DungeonTarget(PocketGenerationHelper.ALL_DUNGEONS))))
         )
     }
 

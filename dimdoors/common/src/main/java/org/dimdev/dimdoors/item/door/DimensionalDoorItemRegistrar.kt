@@ -23,7 +23,6 @@ import org.dimdev.dimdoors.blockentity.EntranceRiftBlockEntity
 import org.dimdev.dimdoors.item.ItemExtensions
 import org.dimdev.dimdoors.rift.targets.EscapeTarget
 import org.dimdev.dimdoors.rift.targets.PublicPocketTarget
-import java.util.function.Consumer
 
 object DimensionalDoorItemRegistrar {
     private val blocksAlreadyNotifiedAbout = mutableMapOf<Block, Block>()
@@ -108,13 +107,7 @@ object DimensionalDoorItemRegistrar {
     private open class AutoGenDimensionalDoorBlockItem(block: Block, settings: Properties, override val originalItem: Item) : EntranceRiftBlockItem(block, settings), ChildItem {
 
         override fun setupRift(entranceRift: EntranceRiftBlockEntity<*>) {
-            val access = entranceRift.getLevel()!!.registryAccess()
-
-            DoorRiftDataLoader.getRiftData(access, originalItem).ifPresentOrElse(Consumer { data: RiftDataList? ->
-                val riftData = data!!.getRiftData(entranceRift)
-                entranceRift.setDestination(riftData.copyDestination())
-                riftData.properties?.let(entranceRift::setProperties)
-            }) { entranceRift.setDestination(PublicPocketTarget) }
+            entranceRift.data().destination = DoorRiftDataLoader.getRiftData(originalItem)?.getRiftData(entranceRift)?.destination?.copy() ?: PublicPocketTarget
         }
 
         override fun appendHoverText(
@@ -137,13 +130,7 @@ object DimensionalDoorItemRegistrar {
         }
 
         override fun setupRift(entranceRift: EntranceRiftBlockEntity<*>) {
-            DoorRiftDataLoader.getRiftData(entranceRift.getLevel()!!.registryAccess(), originalItem)
-                .ifPresentOrElse(
-                    Consumer { data: RiftDataList? ->
-                        val riftData = data!!.getRiftData(entranceRift)
-                        entranceRift.setDestination(riftData.copyDestination())
-                        riftData.properties?.let(entranceRift::setProperties)
-                    }) { entranceRift.setDestination(EscapeTarget(true)) }
+            entranceRift.data().destination = DoorRiftDataLoader.getRiftData(originalItem)?.getRiftData(entranceRift)?.destination?.copy() ?: EscapeTarget(true)
         }
     }
 

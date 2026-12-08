@@ -1,6 +1,5 @@
 package org.dimdev.dimdoors.rift.targets
 
-import com.mojang.serialization.MapCodec
 import org.dimdev.dimdoors.pockets.PocketGenerationHelper.PUBLIC
 import org.dimdev.dimdoors.pockets.VirtualLocation
 import org.dimdev.dimdoors.pockets.VirtualLocation.Companion.fromLocation
@@ -22,7 +21,4 @@ object PublicPocketTarget : RestoringTarget<PublicPocketTarget>() {
 
     override val type get() = VirtualTargets.PUBLIC_POCKET
 
-    override fun copy(): PublicPocketTarget = PublicPocketTarget
-
-    val codec: MapCodec<PublicPocketTarget> = MapCodec.unit(PublicPocketTarget)
-}
+    override fun copy(): PublicPocketTarget = PublicPocketTarget }

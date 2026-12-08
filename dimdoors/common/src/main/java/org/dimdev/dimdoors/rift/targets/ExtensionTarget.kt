@@ -1,6 +1,5 @@
 package org.dimdev.dimdoors.rift.targets
 
-import com.mojang.serialization.MapCodec
 import org.dimdev.dimdoors.api.rift.target.Target
 import org.dimdev.dimdoors.pockets.PocketGenerationHelper
 import org.dimdev.dimdoors.pockets.VirtualLocation
@@ -24,6 +23,4 @@ object ExtensionTarget : VirtualTarget<ExtensionTarget>() {
     override val type get() = VirtualTargets.EXTENSION
 
     override fun copy() = ExtensionTarget
-
-    val codec: MapCodec<ExtensionTarget> = MapCodec.unit(ExtensionTarget)
 }

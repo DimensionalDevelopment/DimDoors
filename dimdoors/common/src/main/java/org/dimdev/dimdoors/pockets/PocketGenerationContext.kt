@@ -6,7 +6,6 @@ import net.minecraft.resources.ResourceKey
 import net.minecraft.server.level.ServerLevel
 import org.dimdev.dimcore.util.DatapackLoader
 import org.dimdev.dimdoors.DimensionalDoors.Companion.config
-import org.dimdev.dimdoors.rift.link.LinkProperties
 import org.dimdev.dimdoors.rift.targets.VirtualTarget
 import kotlin.jvm.optionals.getOrNull
 
@@ -18,7 +17,6 @@ data class PocketGenerationContext(
     val world: ServerLevel,
     val sourceVirtualLocation: VirtualLocation,
     val linkTo: VirtualTarget<*>?,
-    val linkProperties: LinkProperties?,
     val provider: HolderLookup.Provider
 ) {
     fun toVariableMap(stringDoubleMap: MutableMap<String, Double> = mutableMapOf()): MutableMap<String, Double> {

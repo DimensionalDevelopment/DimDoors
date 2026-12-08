@@ -21,7 +21,6 @@ import org.dimdev.dimdoors.block.CoordinateTransformerBlock
 import org.dimdev.dimdoors.block.ModBlocks
 import org.dimdev.dimdoors.block.RiftProvider
 import org.dimdev.dimdoors.block.TraversableRiftBlock
-import org.dimdev.dimdoors.pockets.DefaultDungeonDestinations
 import org.dimdev.dimdoors.pockets.VirtualLocation.Companion.fromLocation
 import org.dimdev.dimdoors.rift.Rift
 import org.dimdev.dimdoors.rift.RiftUtils
@@ -32,11 +31,11 @@ import org.dimdev.dimdoors.subsystem.graph.Vertex
 import org.dimdev.dimdoors.util.LevelSpaceHelper
 import org.dimdev.dimdoors.util.Location
 import org.dimdev.dimdoors.util.Location.Companion.ofWorld
+import org.dimdev.dimdoors.util.TeleportReason
 import org.dimdev.dimdoors.util.TeleportUtil
 import org.dimdev.dimdoors.util.ext.horizontalFacing
 import org.dimdev.dimdoors.util.math.transform
 import org.dimdev.dimdoors.util.math.transformDirection
-import org.dimdev.dimdoors.worldgen.ModDimensions.isLimboDimension
 import org.joml.Matrix4d
 
 abstract class EntranceRiftBlockEntity<T : EntranceRiftBlockEntity<T>> protected constructor(
@@ -113,15 +112,6 @@ abstract class EntranceRiftBlockEntity<T : EntranceRiftBlockEntity<T>> protected
             val state = this.blockState
             return state.block.castOrNull<RiftProvider<*>>()?.isTall(state) ?: false
         }
-
-    fun setPortalDestination(location: Location) {
-        if (isLimboDimension(location.worldId)) {
-            this.setDestination(location, ESCAPE_TARGET)
-        } else {
-            this.setDestination(location, DefaultDungeonDestinations.gateway)
-            this.setProperties(location, DefaultDungeonDestinations.POCKET_LINK_PROPERTIES)
-        }
-    }
 
     override fun unregister(holder: Location) {
         super.unregister(holder)
@@ -256,7 +246,7 @@ abstract class EntranceRiftBlockEntity<T : EntranceRiftBlockEntity<T>> protected
                 relativeVelocity
             )
 
-            TeleportUtil.teleport(entity, level, frame.pos, frame.angle, frame.velocity)
+            TeleportUtil.teleport(entity, level, frame.pos, frame.angle, frame.velocity, TeleportReason.Rift)
             return true
         }
 

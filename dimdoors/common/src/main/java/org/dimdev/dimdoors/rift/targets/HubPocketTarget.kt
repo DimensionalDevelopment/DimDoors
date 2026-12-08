@@ -1,6 +1,5 @@
 package org.dimdev.dimdoors.rift.targets
 
-import com.mojang.serialization.MapCodec
 import net.minecraft.core.Rotations
 import net.minecraft.world.entity.Entity
 import net.minecraft.world.phys.Vec3
@@ -62,6 +61,4 @@ object HubPocketTarget : VirtualTarget<HubPocketTarget>(), PlayerTrackingEntranc
 
         return pocket?.castOrNull<HubPocket>()
     }
-
-    val codec: MapCodec<HubPocketTarget> = MapCodec.unit(HubPocketTarget)
 }

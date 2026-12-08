@@ -10,7 +10,6 @@ import org.dimdev.dimdoors.DimensionalDoors
 import org.dimdev.dimdoors.ModRegistryKeys
 import org.dimdev.dimdoors.pockets.type.Pocket
 import org.dimdev.dimdoors.pockets.virtual.VirtualPocket
-import org.dimdev.dimdoors.rift.link.LinkProperties
 import org.dimdev.dimdoors.rift.targets.VirtualTarget
 import kotlin.jvm.optionals.getOrNull
 
@@ -36,13 +35,13 @@ object PocketGenerationHelper {
 
     private fun group(name: String): ResourceKey<VirtualPocket> = ResourceKey.create(ModRegistryKeys.POCKET_GROUPS, DimensionalDoors.id(name))
 
-    fun generateFromVirtualPocket(key: ResourceKey<VirtualPocket>, virtualLocation: VirtualLocation, linkTo: VirtualTarget<*>? = null, linkProperties: LinkProperties? = null): Pocket<*, *>? {
-        return generateFromVirtualPocket(key.holder() ?: return null, virtualLocation, linkTo, linkProperties)
+    fun generateFromVirtualPocket(key: ResourceKey<VirtualPocket>, virtualLocation: VirtualLocation, linkTo: VirtualTarget<*>? = null): Pocket<*, *>? {
+        return generateFromVirtualPocket(key.holder() ?: return null, virtualLocation, linkTo)
     }
-    fun generateFromVirtualPocket(id: Holder<VirtualPocket>, virtualLocation: VirtualLocation, linkTo: VirtualTarget<*>?, linkProperties: LinkProperties?): Pocket<*, *>? = generateFromVirtualPocket(id.value(), virtualLocation, linkTo, linkProperties)
+    fun generateFromVirtualPocket(id: Holder<VirtualPocket>, virtualLocation: VirtualLocation, linkTo: VirtualTarget<*>?): Pocket<*, *>? = generateFromVirtualPocket(id.value(), virtualLocation, linkTo)
 
     @JvmStatic
-    fun generateFromVirtualPocket(id: VirtualPocket, virtualLocation: VirtualLocation, linkTo: VirtualTarget<*>?, linkProperties: LinkProperties?): Pocket<*, *>? {
+    fun generateFromVirtualPocket(id: VirtualPocket, virtualLocation: VirtualLocation, linkTo: VirtualTarget<*>?): Pocket<*, *>? {
         val world = id.level.world()
 
         if (world == null) {
@@ -50,7 +49,7 @@ object PocketGenerationHelper {
             return null
         }
 
-        val context = PocketGenerationContext(world, virtualLocation, linkTo, linkProperties, world.registryAccess())
+        val context = PocketGenerationContext(world, virtualLocation, linkTo, world.registryAccess())
         LOGGER.info("Generating virtual target: $id")
 
         val pocketGeneratorReference = id.getNextPocketGeneratorReference(context)
@@ -64,5 +63,4 @@ object PocketGenerationHelper {
 fun ResourceKey<VirtualPocket>.generatePocket(
     virtualLocation: VirtualLocation,
     linkTo: VirtualTarget<*>? = null,
-    linkProperties: LinkProperties? = null
-): Pocket<*, *>? = PocketGenerationHelper.generateFromVirtualPocket(this, virtualLocation, linkTo, linkProperties)
+): Pocket<*, *>? = PocketGenerationHelper.generateFromVirtualPocket(this, virtualLocation, linkTo)

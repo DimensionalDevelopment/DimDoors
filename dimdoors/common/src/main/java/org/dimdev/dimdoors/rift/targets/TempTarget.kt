@@ -10,7 +10,7 @@ import org.dimdev.dimdoors.subsystem.graph.Vertex
 class TempTarget(private val temp: VirtualTarget<*>, private val original: VirtualTarget<*>) : VirtualTarget<TempTarget>() {
     override val type get() = VirtualTargets.TEMP
 
-    override fun receiveOther(owner: Vertex): Target? {
+    override fun receiveOther(owner: Vertex): Target {
         val location = owner.providedLocation ?: return temp
         val rift = location.rift ?: return temp
         rift.takeIf { original === NoneTarget }?.castOrNull<RiftVariantProvider>()?.revertToBaseVariant(location) ?: rift.setDestination(location, original)

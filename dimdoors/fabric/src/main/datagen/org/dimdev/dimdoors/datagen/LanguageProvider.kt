@@ -343,8 +343,6 @@ class LanguageProvider(dataOutput: FabricDataOutput, registryLookup: Completable
             add("target_became_block", "Failed, there is now a block at the stored location.")
         }
 
-        add(VirtualTargets.AVAILABLE_LINK, "Random")
-
         add(VirtualTargets.ESCAPE, "Escape")
         add(VirtualTargets.RIFT_REFERENCE, "Rift Reference")
         add(VirtualTargets.LIMBO, "Limbo")

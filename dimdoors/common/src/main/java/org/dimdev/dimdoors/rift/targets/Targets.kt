@@ -11,6 +11,7 @@ import org.dimdev.dimdoors.api.rift.target.*
 import org.dimdev.dimdoors.api.rift.target.TargetResolver.entity
 import org.dimdev.dimdoors.util.LevelSpaceHelper
 import org.dimdev.dimdoors.util.Location
+import org.dimdev.dimdoors.util.TeleportReason
 import org.dimdev.dimdoors.util.TeleportUtil
 
 // A list of the default targets provided by dimcore. Add your own in ModTargets
@@ -45,7 +46,7 @@ object Targets {
                         relativeVelocity
                     )
 
-                    TeleportUtil.teleport(entity, targetLevel, frame.pos, frame.angle, frame.velocity)
+                    TeleportUtil.teleport(entity, targetLevel, frame.pos, frame.angle, frame.velocity, TeleportReason.Rift)
                     return@EntityTarget true
                 }
                 EntityUtils.chat(entity, Component.translatable("rifts.unlinked2"))

@@ -1,6 +1,5 @@
 package org.dimdev.dimdoors.rift.targets
 
-import com.mojang.serialization.MapCodec
 import net.minecraft.core.Rotations
 import net.minecraft.world.entity.Entity
 import net.minecraft.world.entity.item.ItemEntity
@@ -9,7 +8,6 @@ import org.dimdev.dimcore.api.ext.castOrNull
 import org.dimdev.dimdoors.api.rift.target.EntityTarget
 import org.dimdev.dimdoors.pockets.PocketGenerationHelper
 import org.dimdev.dimdoors.pockets.VirtualLocation
-import org.dimdev.dimdoors.pockets.addon.DyeableAddon
 import org.dimdev.dimdoors.pockets.addon.PocketAddons
 import org.dimdev.dimdoors.pockets.generatePocket
 import org.dimdev.dimdoors.pockets.type.PocketColor
@@ -41,7 +39,7 @@ object PrivatePocketTarget : VirtualTarget<PrivatePocketTarget>(), PlayerTrackin
                 return target.receiveEntity(owner, entity, relativePos, relativeAngle, relativeVelocity, null)
             } else {
                 val dyeableAddon =
-                    pocket.getAddon<DyeableAddon>(PocketAddons.DYEABLE_ADDON)
+                    pocket.getAddon(PocketAddons.DYEABLE_ADDON)
 
                 if (dyeableAddon == null) {
                     return target.receiveEntity(owner, entity, relativePos, relativeAngle, relativeVelocity, null)
@@ -94,6 +92,4 @@ object PrivatePocketTarget : VirtualTarget<PrivatePocketTarget>(), PlayerTrackin
 
         return pocket?.castOrNull<PrivatePocket>()
     }
-
-    val codec = MapCodec.unit(PrivatePocketTarget)
 }

@@ -30,6 +30,4 @@ object PocketExitMarker : VirtualTarget<PocketExitMarker>(), EntityTarget {
     override val type: MapCodec<PocketExitMarker> get() = VirtualTargets.POCKET_EXIT
 
     override fun copy(): PocketExitMarker = PocketExitMarker
-
-    val codec: MapCodec<PocketExitMarker> = MapCodec.unit(PocketExitMarker)
 }

@@ -1,6 +1,5 @@
 package org.dimdev.dimdoors.rift.targets
 
-import com.mojang.serialization.MapCodec
 import net.minecraft.core.Rotations
 import net.minecraft.util.RandomSource
 import net.minecraft.world.entity.Entity
@@ -49,6 +48,5 @@ object UnstableTarget : VirtualTarget<UnstableTarget>(), EntityTarget {
         return LimboTarget.receiveEntity(owner, entity, relativePos, relativeAngle, relativeVelocity, location)
     }
 
-    val codec = MapCodec.unit(UnstableTarget)
     private val RANDOM = RandomSource.create()
 }

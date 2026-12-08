@@ -6,6 +6,7 @@ import org.dimdev.dimcore.api.MapCodecHasHolder
 import org.dimdev.dimcore.api.errata.schema.Schemas
 import org.dimdev.dimdoors.DimensionalDoors
 import org.dimdev.dimdoors.api.rift.target.Target
+import org.dimdev.dimdoors.rift.RiftData
 import org.dimdev.dimdoors.subsystem.graph.Vertex
 import org.dimdev.dimdoors.util.Copyable
 import org.dimdev.dimdoors.util.RGBA
@@ -23,14 +24,12 @@ abstract class VirtualTarget<T : VirtualTarget<T>> : Target, Copyable<T>, MapCod
 
     open fun getColor(owner: Vertex) = COLOR
 
+    fun toRiftData(): RiftData = RiftData(destination = this)
+
     object NoneTarget : VirtualTarget<NoneTarget>() {
-        override val type get() = VirtualTargets.NONE
-
+        override val type: MapCodec<NoneTarget> get() = VirtualTargets.NONE
         override fun copy() = NoneTarget
-
         override fun toString() = "[none]"
-
-        val codec = MapCodec.unit(NoneTarget)
     }
 
     companion object {

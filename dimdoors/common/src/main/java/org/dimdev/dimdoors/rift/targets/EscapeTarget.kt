@@ -23,6 +23,7 @@ import org.dimdev.dimdoors.subsystem.graph.Vertex
 import org.dimdev.dimdoors.util.Location
 import org.dimdev.dimdoors.util.Location.Companion.getHeightmapPosSafe
 import org.dimdev.dimdoors.util.Location.Companion.ofWorld
+import org.dimdev.dimdoors.util.TeleportReason
 import org.dimdev.dimdoors.util.TeleportUtil
 import org.dimdev.dimdoors.worldgen.ModDimensions
 import java.util.*
@@ -69,7 +70,8 @@ class EscapeTarget(val canEscapeLimbo: Boolean) : VirtualTarget<EscapeTarget>(),
                 destLevel,
                 destLoc.blockPos,
                 relativeAngle,
-                relativeVelocity
+                relativeVelocity,
+                TeleportReason.Rift
             ).fallDistance = -500f
             destLevel.setBlockAndUpdate(destLoc.blockPos, Blocks.AIR.defaultBlockState())
             destLevel.setBlockAndUpdate(destLoc.blockPos.offset(0, 1, 0), Blocks.AIR.defaultBlockState())
@@ -98,7 +100,8 @@ class EscapeTarget(val canEscapeLimbo: Boolean) : VirtualTarget<EscapeTarget>(),
                 ModDimensions.LIMBO_DIMENSION,
                 BlockPos(ownerLocation.x, ownerLocation.y, ownerLocation.z),
                 relativeAngle,
-                relativeVelocity
+                relativeVelocity,
+                TeleportReason.Rift
             ).fallDistance = -500f
         }
         return true

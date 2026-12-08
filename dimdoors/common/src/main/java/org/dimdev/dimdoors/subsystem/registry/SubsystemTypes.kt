@@ -7,7 +7,6 @@ import org.dimdev.dimdoors.ModRegistryKeys
 import org.dimdev.dimdoors.rift.block.LevelSpaceRegistry
 import org.dimdev.dimdoors.rift.block.LocationRiftRegistry
 import org.dimdev.dimdoors.rift.item.ItemRiftRegistry
-import org.dimdev.dimdoors.rift.link.LinkPropertiesRegistry
 import org.dimdev.dimdoors.subsystem.graph.RiftGraph
 import org.dimdev.dimdoors.subsystem.player.DialingRegistry
 import org.dimdev.dimdoors.subsystem.player.HubRegistry
@@ -22,7 +21,6 @@ object SubsystemTypes : PlatformRegistry<SubSystem.Type<*>>(ModRegistryKeys.SUBS
     val PRIVATE = create("private_registry", ::PrivateRegistry, PrivateRegistry.CODEC)
     val POCKET = create("pocket_registry", ::PocketRegistry, PocketRegistry.CODEC)
     val DIALING = create("dialing_registry", ::DialingRegistry, DialingRegistry.CODEC)
-    val PROPERTIES = create("properties_registry", ::LinkPropertiesRegistry, LinkPropertiesRegistry.CODEC)
     val LEVEL_SPACE = create("level_space_registry", ::LevelSpaceRegistry, LevelSpaceRegistry.CODEC)
     val DUNGEON = create("dungeon_registry", ::DungeonRegistry, DungeonRegistry.CODEC)
     val HUB = create("hub_registry", ::HubRegistry, HubRegistry.CODEC)

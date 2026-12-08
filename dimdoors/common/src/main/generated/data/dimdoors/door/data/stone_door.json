@@ -7,13 +7,6 @@
       "destination": {
         "type": "dimdoors:dungeon",
         "dungeonGroup": "dimdoors:dungeon"
-      },
-      "properties": {
-        "groups": [
-          0,
-          1
-        ],
-        "linksRemaining": 1
       }
     }
   }

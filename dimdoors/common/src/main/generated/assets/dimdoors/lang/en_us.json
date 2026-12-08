@@ -822,7 +822,6 @@
   "tools.rift_miss": "You can only use this item on a rift's core.",
   "tools.signature_blocked": "Usage of the signature was blocked.",
   "tools.target_became_block": "Failed, there is now a block at the stored location.",
-  "virtual_type.dimdoors.available_link": "Random",
   "virtual_type.dimdoors.escape": "Escape",
   "virtual_type.dimdoors.id_marker": "Id Marker",
   "virtual_type.dimdoors.limbo": "Limbo",

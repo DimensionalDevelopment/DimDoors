@@ -1,6 +1,5 @@
 package org.dimdev.dimdoors.rift.targets
 
-import com.mojang.serialization.MapCodec
 import net.minecraft.core.Rotations
 import net.minecraft.world.entity.Entity
 import net.minecraft.world.phys.Vec3
@@ -9,13 +8,12 @@ import org.dimdev.dimdoors.block.ModBlocks
 import org.dimdev.dimdoors.pockets.VirtualLocation
 import org.dimdev.dimdoors.subsystem.graph.Vertex
 import org.dimdev.dimdoors.util.Location
+import org.dimdev.dimdoors.util.TeleportReason
 import org.dimdev.dimdoors.util.TeleportUtil
 import org.dimdev.dimdoors.util.math.MathUtil.entityEulerAngle
 import org.dimdev.dimdoors.worldgen.ModDimensions
 
 object LimboTarget : VirtualTarget<LimboTarget>(), EntityTarget {
-    val CODEC = MapCodec.unit(this)
-
     override fun receiveEntity(
         owner: Vertex,
         entity: Entity,
@@ -24,7 +22,7 @@ object LimboTarget : VirtualTarget<LimboTarget>(), EntityTarget {
         relativeVelocity: Vec3,
         location: Location?
     ): Boolean {
-        teleportToLimbo(entity, relativeAngle, relativeVelocity)
+        teleportToLimbo(entity, relativeAngle, relativeVelocity, TeleportReason.Rift)
 
         return true
     }
@@ -33,7 +31,7 @@ object LimboTarget : VirtualTarget<LimboTarget>(), EntityTarget {
 
     override fun copy(): LimboTarget = this
 
-    fun teleportToLimbo(entity: Entity, relativeAngle: Rotations = entityEulerAngle(entity), relativeVelocity: Vec3 = entity.deltaMovement) {
+    fun teleportToLimbo(entity: Entity, relativeAngle: Rotations = entityEulerAngle(entity), relativeVelocity: Vec3 = entity.deltaMovement, reason: TeleportReason = TeleportReason.Undefined) {
         var teleportPos = entity.blockPosition()
 
         while (ModDimensions.LIMBO_DIMENSION.getBlockState(
@@ -49,7 +47,8 @@ object LimboTarget : VirtualTarget<LimboTarget>(), EntityTarget {
             ModDimensions.LIMBO_DIMENSION,
             teleportPos.atY(255),
             relativeAngle,
-            relativeVelocity
+            relativeVelocity,
+            reason
         )
     }
 }

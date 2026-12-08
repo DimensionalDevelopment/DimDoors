@@ -68,7 +68,6 @@ import org.dimdev.dimdoors.recipe.ModRecipeSerializers
 import org.dimdev.dimdoors.recipe.ModRecipeTypes
 import org.dimdev.dimdoors.rift.block.LevelSpaceRegistry
 import org.dimdev.dimdoors.rift.item.holder.Holder
-import org.dimdev.dimdoors.rift.link.LinkPropertiesRegistry
 import org.dimdev.dimdoors.rift.targets.Targets
 import org.dimdev.dimdoors.rift.targets.VirtualTargets
 import org.dimdev.dimdoors.screen.ModScreenHandlerTypes
@@ -129,7 +128,6 @@ class DimensionalDoors : ModCommon<IDimensionalDoorsSided<out IDimensionalDoorsS
         ModDimensions.register()
 
         Errata.init()
-        LinkPropertiesRegistry.registerEvents()
         LevelSpaceRegistry.registerEvents()
 
         if (platform.isModLoaded("sable")) {

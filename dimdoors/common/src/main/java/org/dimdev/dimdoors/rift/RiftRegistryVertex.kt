@@ -33,7 +33,6 @@ abstract class RiftRegistryVertex<T: LocationProvider, S, R : RiftRegistry<T, S,
         getRift(self)?.run {
             if(target.type is RiftRegistryVertex<*, *, *, *>) {
                 handleTargetGone(t)
-
             }
 
             updateColor(t)

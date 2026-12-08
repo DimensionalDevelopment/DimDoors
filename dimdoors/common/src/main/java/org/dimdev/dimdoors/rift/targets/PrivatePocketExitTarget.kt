@@ -1,6 +1,5 @@
 package org.dimdev.dimdoors.rift.targets
 
-import com.mojang.serialization.MapCodec
 import org.dimdev.dimdoors.subsystem.graph.Vertex
 import org.dimdev.dimdoors.subsystem.pocket.PrivateRegistry
 import org.dimdev.dimdoors.util.RGBA
@@ -17,6 +16,4 @@ object PrivatePocketExitTarget : PlayerTrackingExitTarget<PrivatePocketExitTarge
     override fun getColor(owner: Vertex): RGBA = color
 
     override val subsystem: PrivateRegistry get() = PrivateRegistry.instance
-
-    val codec: MapCodec<PrivatePocketExitTarget> = MapCodec.unit(PrivatePocketExitTarget)
 }

@@ -25,8 +25,7 @@ abstract class TemplateTarget<V, T: TemplateTarget<V, T>> : RestoringTarget<T>()
         val pocket = PocketGenerationHelper.generateFromVirtualPocket(
             template,
             virtualLocation,
-            owner.providedLocation!!.asTarget(),
-            null
+            owner.providedLocation?.asTarget(),
         )
 
         val parent = PocketRegistry.instance.getPocketAt(owner)

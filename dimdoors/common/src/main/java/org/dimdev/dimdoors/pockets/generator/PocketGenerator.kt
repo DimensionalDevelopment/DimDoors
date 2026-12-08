@@ -97,7 +97,7 @@ abstract class PocketGenerator<T : PocketGenerator<T>> protected constructor(
                 )
             }
         }
-        TemplateUtils.registerRifts(manager.rifts, parameters.linkTo, parameters.linkProperties, pocket)
+        TemplateUtils.registerRifts(manager.rifts, parameters.linkTo, pocket)
     }
 
     fun getRiftManager(pocket: Pocket<*, *>): RiftManager {

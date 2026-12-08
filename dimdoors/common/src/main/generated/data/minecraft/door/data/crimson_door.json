@@ -7,13 +7,6 @@
       "destination": {
         "type": "dimdoors:dungeon",
         "dungeonGroup": "dimdoors:nether"
-      },
-      "properties": {
-        "groups": [
-          0,
-          1
-        ],
-        "linksRemaining": 1
       }
     }
   }

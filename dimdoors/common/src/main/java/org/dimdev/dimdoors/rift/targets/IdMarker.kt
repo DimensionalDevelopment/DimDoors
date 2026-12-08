@@ -29,7 +29,6 @@ class IdMarker(val id: Int) : VirtualTarget<IdMarker>(), EntityTarget {
     }
 
     companion object {
-        val CODEC: MapCodec<IdMarker> = Schemas.INT.xmap(::IdMarker, IdMarker::id)
-                .fieldOf("id")
+        val CODEC: MapCodec<IdMarker> = Schemas.INT.xmap(::IdMarker, IdMarker::id).fieldOf("id")
     }
 }

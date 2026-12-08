@@ -14,8 +14,6 @@ import org.dimdev.dimdoors.DimensionalDoors
 import org.dimdev.dimdoors.api.rift.target.Target
 import org.dimdev.dimdoors.blockentity.Deserialize
 import org.dimdev.dimdoors.blockentity.Serialize
-import org.dimdev.dimdoors.rift.link.LinkProperties
-import org.dimdev.dimdoors.rift.link.LinkPropertiesRegistry
 import org.dimdev.dimdoors.rift.targets.LocationProvider
 import org.dimdev.dimdoors.rift.targets.MessageTarget
 import org.dimdev.dimdoors.rift.targets.RiftReference
@@ -78,13 +76,6 @@ interface Rift<R: Rift<R, H, S, V>, H: LocationProvider, S, V: RiftRegistry<H, S
 
     fun id(holder: H): UUID? = riftRegistry.idAt(holder)
 
-    fun properties(holder: H): LinkProperties? = id(holder)?.let { LinkPropertiesRegistry.instance.getProperties(it) }
-
-    fun setProperties(holder: H, properties: LinkProperties?) {
-        LinkPropertiesRegistry.instance.setProperties(vertex(holder).id, properties)
-        sync(holder)
-    }
-
     fun markStateChanged(holder: H) {
         this.isStateDirty = true
         this.sync(holder)
@@ -142,8 +133,6 @@ interface Rift<R: Rift<R, H, S, V>, H: LocationProvider, S, V: RiftRegistry<H, S
 
     fun updateType(holder: H) {
         if (!this.isRegistered(holder)) return
-
-        LinkPropertiesRegistry.instance.setDetached(vertex(holder).id, this.isDetached)
     }
 
     fun handleTargetGone(holder: H) {
@@ -166,7 +155,7 @@ interface Rift<R: Rift<R, H, S, V>, H: LocationProvider, S, V: RiftRegistry<H, S
     fun updateColor(holder: H) {
         val data = this.data(holder)
 
-        data.colorOverride?.let {
+        data.colorOverride.takeUnless { it == RGBA.NONE }?.let {
             if (data.color != it) this.setColor(holder, it)
             return
         }
@@ -226,7 +215,6 @@ interface Rift<R: Rift<R, H, S, V>, H: LocationProvider, S, V: RiftRegistry<H, S
                 }
             }
             toType.register(toHolder)
-            toType.setProperties(toHolder, fromType.properties(fromHolder))
 
             val target = toType.vertex(toHolder)
             val dest = RiftReference(target)

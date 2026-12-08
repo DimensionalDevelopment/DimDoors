@@ -17,7 +17,6 @@ import org.dimdev.dimcore.api.errata.schema.FieldNode
 import org.dimdev.dimcore.api.errata.schema.Presence
 import org.dimdev.dimcore.api.errata.schema.UntypedNode
 import org.dimdev.dimcore.api.ext.cast
-import org.dimdev.dimdoors.blockentity.BlockEntityRift
 import org.dimdev.dimdoors.rift.RiftConfigSubject.Companion.node
 import org.dimdev.dimdoors.rift.RiftData
 import org.dimdev.dimdoors.subsystem.registry.LegacyDimensionalRegistryMigrator
@@ -106,6 +105,6 @@ abstract class RiftBlockEntity<V: RiftBlockEntity<V>>(type: BlockEntityType<out 
     companion object {
         val CodecRecord<*, *>.fieldNode get() = FieldNode(name, node ?: UntypedNode, Presence.Required)
 
-        val RIFT_DATA_BUILDER = CodecRecord("data", RiftData.CODEC, ::RiftData, BlockEntityRift<*>::data) { rift, data -> rift.setRiftData(data) }
+        val RIFT_DATA_BUILDER = CodecRecord("data", RiftData.CODEC, ::RiftData, RiftBlockEntity<*>::riftData) { rift, data -> rift.riftData = data }
     }
 }

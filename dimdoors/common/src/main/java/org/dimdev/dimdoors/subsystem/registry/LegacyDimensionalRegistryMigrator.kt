@@ -11,14 +11,11 @@ import net.minecraft.world.level.storage.LevelResource
 import org.dimdev.dimdoors.DimensionalDoors
 import org.dimdev.dimdoors.ModRegistries
 import org.dimdev.dimdoors.pockets.PocketDirectory
+import org.dimdev.dimdoors.pockets.PocketGenerationHelper
 import org.dimdev.dimdoors.pockets.PocketInfo
 import org.dimdev.dimdoors.pockets.type.PocketColor
 import org.dimdev.dimdoors.rift.block.LocationRiftRegistry
-import org.dimdev.dimdoors.rift.link.LinkProperties
-import org.dimdev.dimdoors.rift.link.LinkPropertiesRegistry
-import org.dimdev.dimdoors.rift.targets.PublicPocketTarget
-import org.dimdev.dimdoors.rift.targets.TempTarget
-import org.dimdev.dimdoors.rift.targets.VirtualTarget
+import org.dimdev.dimdoors.rift.targets.*
 import org.dimdev.dimdoors.subsystem.graph.RegistryVertex
 import org.dimdev.dimdoors.subsystem.graph.RegistryVertices
 import org.dimdev.dimdoors.subsystem.graph.RiftGraph
@@ -52,8 +49,7 @@ object LegacyDimensionalRegistryMigrator {
             SubsystemTypes.GRAPH,
             SubsystemTypes.LOCATION_RIFT,
             SubsystemTypes.PRIVATE,
-            SubsystemTypes.POCKET,
-            SubsystemTypes.PROPERTIES
+            SubsystemTypes.POCKET
         )
 
     fun migrateIfNeeded(server: MinecraftServer) {
@@ -148,7 +144,6 @@ object LegacyDimensionalRegistryMigrator {
             locationRiftRegistry = LocationRiftRegistry(rifts.locations),
             privateRegistry = PrivateRegistry(playerConnections, privatePockets),
             riftGraph = RiftGraph(vertices, edges),
-            propertiesRegistry = LinkPropertiesRegistry(rifts.properties),
             riftCount = rifts.locations.size,
             pocketEntrancePointerCount = entrances.ids.size,
             privatePocketOwnerCount = privatePockets.size,
@@ -165,8 +160,9 @@ object LegacyDimensionalRegistryMigrator {
         for (world in pocketRegistry.allKeys) {
             val pockets = pocketRegistry.getCompound(world).getCompound("pockets")
 
-            for (id in pockets.allKeys) {
-                fixPocket(pockets.getCompound(id))
+            for (id in pockets.allKeys.toList()) {
+                if (pockets.getCompound(id).getString("type") == "dimdoors:id_reference") pockets.remove(id)
+                else fixPocket(pockets.getCompound(id))
             }
         }
     }
@@ -176,8 +172,6 @@ object LegacyDimensionalRegistryMigrator {
 
         pocket.remove("to_be_genned_chunks")
         if (pocket.contains("generator", COMPOUND)) pocket.remove("generator")
-
-        if (pocket.getString("type") == "dimdoors:id_reference") return
 
         val addons = ListTag()
         pocket.compounds("addons").mapNotNullTo(addons, ::fixAddon)
@@ -204,10 +198,10 @@ object LegacyDimensionalRegistryMigrator {
     private fun fixSky(sky: CompoundTag): CompoundTag? {
         val environment = CompoundTag()
 
-        when (sky.getString("effect")) {
+        when (sky.getString("effect").ifEmpty { sky.getString("world") }) {
             "minecraft:overworld" -> {
                 environment.putString("type", "dimdoors:overworld")
-                environment.putLong("day_time", sky.getLong("dayTime"))
+                environment.putLong("day_time", if (sky.contains("dayTime")) sky.getLong("dayTime") else 12000L)
                 environment.putInt("moon_phase", sky.getByte("moonPhase").toInt())
             }
 
@@ -241,9 +235,8 @@ object LegacyDimensionalRegistryMigrator {
     }
 
     private fun readRifts(riftTag: CompoundTag): ParsedRifts {
-        val riftType = RegistryVertices.LOCATION_RIFT.typeId
+        val riftType = "dimdoors:rift"
         val locations = LinkedHashMap<UUID, Location>()
-        val properties = LinkedHashMap<UUID, LinkPropertiesRegistry.Entry>()
         var dropped = 0
 
         for (vertexTag in riftTag.compounds("rifts")) {
@@ -257,13 +250,9 @@ object LegacyDimensionalRegistryMigrator {
 
             val id = vertexTag.getUUID("id")
             locations[id] = location
-            properties[id] = LinkPropertiesRegistry.Entry(
-                LinkProperties.CODEC.parseOrNull(vertexTag.get("properties")),
-                vertexTag.getBoolean("isDetached")
-            )
         }
 
-        return ParsedRifts(locations, properties, dropped)
+        return ParsedRifts(locations, dropped)
     }
 
     private fun readPocketEntrancePointers(riftTag: CompoundTag): ParsedPointers {
@@ -330,12 +319,10 @@ object LegacyDimensionalRegistryMigrator {
         put(SubsystemTypes.LOCATION_RIFT, locationRiftRegistry)
         put(SubsystemTypes.PRIVATE, privateRegistry)
         put(SubsystemTypes.GRAPH, riftGraph)
-        put(SubsystemTypes.PROPERTIES, propertiesRegistry)
     }
 
     private class ParsedRifts(
         val locations: Map<UUID, Location>,
-        val properties: MutableMap<UUID, LinkPropertiesRegistry.Entry>,
         val dropped: Int
     )
 
@@ -346,7 +333,6 @@ object LegacyDimensionalRegistryMigrator {
         val locationRiftRegistry: LocationRiftRegistry,
         val privateRegistry: PrivateRegistry,
         val riftGraph: RiftGraph,
-        val propertiesRegistry: LinkPropertiesRegistry,
         val riftCount: Int,
         val pocketEntrancePointerCount: Int,
         val privatePocketOwnerCount: Int,
@@ -379,6 +365,12 @@ object LegacyDimensionalRegistryMigrator {
                 upgradeDestination(tag.getCompound("temp"), owner),
                 upgradeDestination(tag.getCompound("original"), owner)
             )
+            "dimdoors:pocket_entrance" -> PocketEntranceMarker(
+                tag.getFloat("weight"),
+                upgradeDestination(tag.getCompound("ifDestination"), owner),
+                upgradeDestination(tag.getCompound("otherwiseDestination"), owner)
+            )
+            "dimdoors:available_link" -> DungeonTarget(PocketGenerationHelper.ALL_DUNGEONS)
             else -> decodeDestination(tag)
         }
     }

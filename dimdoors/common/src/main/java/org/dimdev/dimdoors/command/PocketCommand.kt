@@ -48,7 +48,6 @@ import org.dimdev.dimdoors.pockets.VirtualLocation.Companion.fromLocation
 import org.dimdev.dimdoors.pockets.addon.PocketAddons
 import org.dimdev.dimdoors.pockets.addon.environment.Environments
 import org.dimdev.dimdoors.pockets.type.PocketColor
-import org.dimdev.dimdoors.rift.link.LinkProperties
 import org.dimdev.dimdoors.subsystem.pocket.PocketRegistry.Companion.instance
 import org.dimdev.dimdoors.util.Location
 import org.dimdev.dimdoors.util.Location.Companion.ofWorld
@@ -283,7 +282,6 @@ object PocketCommand {
             pocketLevel,
             fromLocation(contextLocation),
             contextLocation.asTarget(),
-            LinkProperties.NONE,
             pocketLevel.registryAccess()
         )
 

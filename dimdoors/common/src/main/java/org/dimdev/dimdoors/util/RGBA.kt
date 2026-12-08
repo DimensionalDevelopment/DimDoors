@@ -3,13 +3,9 @@ package org.dimdev.dimdoors.util
 import org.dimdev.dimcore.api.errata.schema.ElementIds
 import org.dimdev.dimcore.api.errata.schema.Schemas
 import org.dimdev.dimdoors.DimensionalDoors
-import org.dimdev.dimdoors.util.Copyable
-import org.dimdev.dimdoors.util.ext.id
 
 
-data class RGBA(val red: Float, val green: Float, val blue: Float, val alpha: Float) : Copyable<RGBA> {
-    override fun copy() = RGBA(red, green, blue, alpha)
-
+data class RGBA(val red: Float, val green: Float, val blue: Float, val alpha: Float) {
     companion object {
         val CODEC = Schemas.record<RGBA>(DimensionalDoors.id("rgba")) { instance ->
             instance.group(
