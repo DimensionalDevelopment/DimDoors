@@ -13,23 +13,21 @@ import net.minecraft.world.level.Level
 import net.minecraft.world.level.portal.DimensionTransition
 import net.minecraft.world.phys.Vec3
 import org.dimdev.dimcore.api.ext.castOrNull
-import org.dimdev.dimdoors.DimensionalDoors
+import org.dimdev.dimdoors.DataValues
 import org.dimdev.dimdoors.ModStats
-import org.dimdev.dimdoors.util.LevelSpaceHelper
 import org.dimdev.dimdoors.util.ext.clamp
-import org.dimdev.dimdoors.util.ext.id
 import org.dimdev.dimdoors.worldgen.ModDimensions
 
 object TeleportUtil {
-    fun teleport(entity: Entity, world: Level, pos: BlockPos, yaw: Float): Entity {
-        return teleport(entity, world, Vec3.atBottomCenterOf(pos), yaw)
+    fun teleport(entity: Entity, world: Level, pos: BlockPos, yaw: Float, reason: TeleportReason = TeleportReason.Undefined): Entity {
+        return teleport(entity, world, Vec3.atBottomCenterOf(pos), yaw, reason)
     }
 
-    fun teleport(entity: Entity, world: Level, pos: Vec3, yaw: Float): Entity {
-        return teleport(entity, world, pos, Rotations(entity.xRot, yaw, 0.0f), entity.deltaMovement)
+    fun teleport(entity: Entity, world: Level, pos: Vec3, yaw: Float, reason: TeleportReason = TeleportReason.Undefined): Entity {
+        return teleport(entity, world, pos, Rotations(entity.xRot, yaw, 0.0f), entity.deltaMovement, reason)
     }
 
-    fun teleport(entity: Entity, world: Level, pos: Vec3, angle: Rotations, velocity: Vec3): Entity {
+    fun teleport(entity: Entity, world: Level, pos: Vec3, angle: Rotations, velocity: Vec3, reason: TeleportReason = TeleportReason.Undefined): Entity {
         var entity: Entity = entity
         var pos = pos
 
@@ -52,12 +50,8 @@ object TeleportUtil {
                 entity.stopRiding()
 
                 when {
-                    entity.level().dimension() == serverWorld.dimension() -> { entity.teleportTo(serverWorld, pos.x(), pos.y(), pos.z(), mutableSetOf(), yaw, pitch)
-                    }
-
-                    else -> {
-                        entity = teleport(entity, serverWorld, pos, velocity, yaw, pitch)
-                    }
+                    entity.level().dimension() == serverWorld.dimension() -> entity.teleportTo(serverWorld, pos.x(), pos.y(), pos.z(), mutableSetOf(), yaw, pitch)
+                    else -> entity = teleport(entity, serverWorld, pos, velocity, yaw, pitch)
                 }
 
                 if (serverWorld.dimension() === ModDimensions.DUNGEON) entity.castOrNull<ServerPlayer>()?.awardStat(ModStats.TIMES_BEEN_TO_DUNGEON)
@@ -77,29 +71,20 @@ object TeleportUtil {
     }
 
     @JvmStatic
-    fun teleport(entity: Entity, world: Level, pos: BlockPos, angle: Rotations, velocity: Vec3): Entity {
+    fun teleport(entity: Entity, world: Level, pos: BlockPos, angle: Rotations, velocity: Vec3, reason: TeleportReason = TeleportReason.Undefined): Entity {
         if (world.isClientSide()) {
             throw UnsupportedOperationException("Only supported on ServerWorld")
         }
 
-        return teleport(entity, world, Vec3.atBottomCenterOf(pos), angle, velocity)
+        return teleport(entity, world, Vec3.atBottomCenterOf(pos), angle, velocity, reason)
     }
 
-    fun teleport(player: ServerPlayer, location: Location): Entity {
-        return teleport(player, DimensionalDoors.getWorld(location.worldId)!!, location.blockPos, 0.0f)
-    }
+    fun teleport(player: ServerPlayer, location: Location, reason: TeleportReason = TeleportReason.Undefined): Entity = teleport(player, location.world, location.blockPos, 0.0f, reason)
 
-    fun teleport(player: ServerPlayer, location: RotatedLocation): Entity {
-        return teleport(
-            player,
-            DimensionalDoors.getWorld(location.worldId)!!,
-            location.blockPos,
-            location.yaw
-        )
-    }
+    fun teleport(player: ServerPlayer, location: RotatedLocation, reason: TeleportReason = TeleportReason.Undefined): Entity = teleport(player, location.world, location.blockPos, location.yaw, reason)
 
     @JvmStatic
-    fun teleportRandom(entity: Entity, world: Level, y: Double): Entity {
+    fun teleportRandom(entity: Entity, world: Level, y: Double, reason: TeleportReason = TeleportReason.Undefined): Entity {
         val random = RandomSource.create()
         val scale = random.nextGaussian() * random.nextInt(90)
         return teleport(
@@ -109,22 +94,23 @@ object TeleportUtil {
                 .subtract(0.0, entity.y, 0.0)
                 .add(0.0, y, 0.0)
                 .multiply(scale, 1.0, scale),
-            entity.yRot
+            entity.yRot, reason
         )
     }
 
     @JvmStatic
-    fun teleportUntargeted(entity: Entity, world: Level): Entity {
+    fun teleportUntargeted(entity: Entity, world: Level, reason: TeleportReason = TeleportReason.Undefined): Entity {
         val actualScale = entity.level().dimensionType().coordinateScale() / world.dimensionType().coordinateScale()
         return teleport(
             entity,
             world,
             entity.position().multiply(actualScale, 1.0, actualScale),
-            entity.yRot
+            entity.yRot,
+            reason
         )
     }
 
-    fun teleportUntargeted(entity: Entity, world: Level, y: Double): Entity {
+    fun teleportUntargeted(entity: Entity, world: Level, y: Double, reason: TeleportReason = TeleportReason.Undefined): Entity {
         val actualScale = entity.level().dimensionType().coordinateScale() / world.dimensionType().coordinateScale()
         return teleport(
             entity,
@@ -133,7 +119,8 @@ object TeleportUtil {
                 .subtract(0.0, entity.position().y(), 0.0)
                 .add(0.0, y, 0.0)
                 .multiply(actualScale, 1.0, actualScale),
-            entity.yRot
+            entity.yRot,
+            reason
         )
     }
 

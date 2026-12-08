@@ -28,10 +28,7 @@ import org.dimdev.dimdoors.decay.Decay
 import org.dimdev.dimdoors.decay.DecaySource
 import org.dimdev.dimdoors.item.ModDataComponentTypes
 import org.dimdev.dimdoors.subsystem.graph.Vertex
-import org.dimdev.dimdoors.util.LevelSpaceHelper
-import org.dimdev.dimdoors.util.Location
-import org.dimdev.dimdoors.util.TeleportUtil
-import org.dimdev.dimdoors.util.Utils
+import org.dimdev.dimdoors.util.*
 import java.util.function.Consumer
 import kotlin.math.abs
 
@@ -146,7 +143,7 @@ class DetachedRiftBlockEntity(pos: BlockPos, state: BlockState) : RiftBlockEntit
             val frame =
                 LevelSpaceHelper.INSTANCE.projectTeleportFrame(level as ServerLevel, location, localTargetPos, relativeAngle, relativeVelocity)
 
-            TeleportUtil.teleport(entity, this.level as ServerLevel, frame.pos, frame.angle, frame.velocity)
+            TeleportUtil.teleport(entity, this.level as ServerLevel, frame.pos, frame.angle, frame.velocity, TeleportReason.Rift)
         }
         return true
     }
