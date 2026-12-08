@@ -2,8 +2,6 @@ package org.dimdev.dimdoors.subsystem.registry
 
 import com.google.common.collect.HashBiMap
 import com.mojang.serialization.Codec
-import net.minecraft.core.BlockPos
-import net.minecraft.core.Vec3i
 import net.minecraft.nbt.*
 import net.minecraft.server.MinecraftServer
 import net.minecraft.world.level.Level
@@ -11,11 +9,9 @@ import net.minecraft.world.level.storage.LevelResource
 import org.dimdev.dimdoors.DimensionalDoors
 import org.dimdev.dimdoors.ModRegistries
 import org.dimdev.dimdoors.pockets.PocketDirectory
-import org.dimdev.dimdoors.pockets.PocketGenerationHelper
 import org.dimdev.dimdoors.pockets.PocketInfo
 import org.dimdev.dimdoors.pockets.type.PocketColor
 import org.dimdev.dimdoors.rift.block.LocationRiftRegistry
-import org.dimdev.dimdoors.rift.targets.*
 import org.dimdev.dimdoors.subsystem.graph.RegistryVertex
 import org.dimdev.dimdoors.subsystem.graph.RegistryVertices
 import org.dimdev.dimdoors.subsystem.graph.RiftGraph
@@ -307,7 +303,7 @@ object LegacyDimensionalRegistryMigrator {
     private fun CompoundTag.compounds(key: String): List<CompoundTag> =
         getList(key, COMPOUND).filterIsInstance<CompoundTag>()
 
-    private fun <T> Codec<T>.parseOrNull(tag: Tag?): T? = tag?.let { parse(NbtOps.INSTANCE, it).result().orElse(null) }
+    fun <T> Codec<T>.parseOrNull(tag: Tag?): T? = tag?.let { parse(NbtOps.INSTANCE, it).result().orElse(null) }
 
     private fun Migration.install(server: MinecraftServer) {
         fun put(type: SubSystem.Type<*>, data: SubSystem<*>) {
@@ -346,34 +342,4 @@ object LegacyDimensionalRegistryMigrator {
         val droppedAnything: Boolean
             get() = droppedRiftCount > 0 || droppedLinkCount > 0 || droppedPocketPointerCount > 0 || droppedPlayerPointerCount > 0 || droppedOverworldEntryCount > 0
     }
-
-    fun upgradeDestination(tag: CompoundTag, owner: Location): VirtualTarget<*> {
-        fun wrapped() = upgradeDestination(tag.getCompound("wrappedDestination"), owner).takeUnless { it === VirtualTarget.NoneTarget }
-        fun reference(location: Location?) = location?.asTarget() ?: VirtualTarget.NoneTarget
-
-        return when (tag.getString("type")) {
-            "" -> VirtualTarget.NoneTarget
-            "dimdoors:global", "dimdoors:rift_reference" -> reference(Location.CODEC.parseOrNull(tag.getCompound("target")))
-            "dimdoors:local" -> reference(BlockPos.CODEC.parseOrNull(tag.get("target"))?.let { Location(owner.worldId, it) })
-            "dimdoors:relative" -> reference(Vec3i.CODEC.parseOrNull(tag.get("offset"))?.let { Location(owner.worldId, owner.blockPos.offset(it)) })
-            "dimdoors:public_pocket" -> wrapped() ?: PublicPocketTarget
-            "dimdoors:template" -> wrapped() ?: decodeDestination(tag.apply {
-                putString("type", "dimdoors:generator")
-                putString("template", getString("template").replace("dimdoors:lab/", "dimdoors:myth/lab/"))
-            })
-            "dimdoors:temp" -> TempTarget(
-                upgradeDestination(tag.getCompound("temp"), owner),
-                upgradeDestination(tag.getCompound("original"), owner)
-            )
-            "dimdoors:pocket_entrance" -> PocketEntranceMarker(
-                tag.getFloat("weight"),
-                upgradeDestination(tag.getCompound("ifDestination"), owner),
-                upgradeDestination(tag.getCompound("otherwiseDestination"), owner)
-            )
-            "dimdoors:available_link" -> DungeonTarget(PocketGenerationHelper.ALL_DUNGEONS)
-            else -> decodeDestination(tag)
-        }
-    }
-
-    private fun decodeDestination(tag: CompoundTag): VirtualTarget<*> = VirtualTarget.CODEC.parse(NbtOps.INSTANCE, tag).resultOrPartial(DimensionalDoors.LOGGER::error).orElse(VirtualTarget.NoneTarget)
 }

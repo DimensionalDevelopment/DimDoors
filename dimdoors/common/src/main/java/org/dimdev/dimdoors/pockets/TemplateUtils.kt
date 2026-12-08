@@ -134,7 +134,6 @@ object TemplateUtils {
         fromBe.markStateChanged()
 
         val toBe = to.providedLocation?.rift ?: return
-        toBe.data().linksRemaining -= 1
         toBe.markStateChanged()
     }
 }

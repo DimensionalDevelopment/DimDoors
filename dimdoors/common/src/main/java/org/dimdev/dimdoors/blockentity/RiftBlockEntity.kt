@@ -19,7 +19,6 @@ import org.dimdev.dimcore.api.errata.schema.UntypedNode
 import org.dimdev.dimcore.api.ext.cast
 import org.dimdev.dimdoors.rift.RiftConfigSubject.Companion.node
 import org.dimdev.dimdoors.rift.RiftData
-import org.dimdev.dimdoors.subsystem.registry.LegacyDimensionalRegistryMigrator
 import org.dimdev.dimdoors.util.Location
 
 abstract class RiftBlockEntity<V: RiftBlockEntity<V>>(type: BlockEntityType<out V>, pos: BlockPos, state: BlockState) : BlockEntity(type, pos, state), BlockEntityRift<V>, RecordCodecProvider<V> {
@@ -55,7 +54,7 @@ abstract class RiftBlockEntity<V: RiftBlockEntity<V>>(type: BlockEntityType<out 
         super.setLevel(level)
         if (level !is ServerLevel) return
 
-        legacyDestination?.let { riftData.destination = LegacyDimensionalRegistryMigrator.upgradeDestination(it, providedLocation) }
+        legacyDestination?.let { riftData.destination = RiftData.upgradeDestination(it, providedLocation) }
             ?.also {
                 legacyDestination = null
                 level.server.tell(TickTask(level.server.tickCount) {
