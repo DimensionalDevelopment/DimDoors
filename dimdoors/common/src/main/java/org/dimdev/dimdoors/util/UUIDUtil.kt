@@ -15,7 +15,7 @@ object UUIDExtensions {
     fun UUID.rift(): Vertex = Vertex(this, RegistryVertices.RIFT)
 
 
-    /* Simple method used to derive uuids based on a has derived from an existing UUID and two seperate Strings.*/
+    /* Simple method used to derive uuids based on a has derived from an existing UUID and two separate Strings.*/
     fun UUID.derive(first: String, second: String): UUID {
         val salt = (first.hashCode().toLong() shl 32) or (second.hashCode().toLong() and 0xFFFFFFFFL)
         return UUID(scramble(mostSignificantBits xor salt), scramble(leastSignificantBits xor salt.inv()))
