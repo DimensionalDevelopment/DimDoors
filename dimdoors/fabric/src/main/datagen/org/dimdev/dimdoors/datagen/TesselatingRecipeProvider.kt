@@ -96,7 +96,7 @@ object TesselatingRecipeProvider {
             .unlockedBy("world_thread", ModItems.WORLD_THREAD.hasItems())
             .save(exporter, DimensionalDoors.id("world_thread_boots"))
 
-        ShapedTesselatingRecipeJsonBuilder.shaped(ModItems.GARMENT_OF_REALITY_ARMOR.boots)
+        ShapedTesselatingRecipeJsonBuilder.shaped(ModItems.GARMENT_OF_REALITY_ARMOR.helmet)
             .pattern("XXX")
             .pattern("XOX")
             .define('X', ModItems.STABLE_FABRIC)
